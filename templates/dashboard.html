@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Secure Authentication System{% endblock %}
+{% block body_class %}dashboard-body{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-dark dashboard-nav shadow-sm">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">
+            <i class="bi bi-shield-lock-fill me-2"></i>Secure Auth
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="text-white-50 me-3 d-none d-sm-inline">
+                <i class="bi bi-person-circle me-1"></i>{{ user.full_name }}
+            </span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-box-arrow-right me-1"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card dashboard-card shadow border-0">
+                <div class="card-header dashboard-header text-white py-4">
+                    <h3 class="mb-1 fw-bold">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </h3>
+                    <p class="mb-0 opacity-75">You are securely authenticated with JWT</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <div class="welcome-banner mb-4 p-4 rounded-3">
+                        <h4 class="fw-bold mb-1">Hello, {{ user.full_name }}!</h4>
+                        <p class="text-muted mb-0">Welcome to your protected dashboard.</p>
+                    </div>
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-person-vcard me-2 text-primary"></i>Your Account Details
+                    </h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-borderless detail-table">
+                            <tbody>
+                                <tr>
+                                    <td class="text-muted fw-semibold" style="width: 160px;">
+                                        <i class="bi bi-hash me-2"></i>User ID
+                                    </td>
+                                    <td>{{ user.id }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted fw-semibold">
+                                        <i class="bi bi-person me-2"></i>Full Name
+                                    </td>
+                                    <td>{{ user.full_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted fw-semibold">
+                                        <i class="bi bi-envelope me-2"></i>Email
+                                    </td>
+                                    <td>{{ user.email }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted fw-semibold">
+                                        <i class="bi bi-calendar-check me-2"></i>Member Since
+                                    </td>
+                                    <td>{{ user.created_at.strftime('%B %d, %Y') }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-success mt-4 mb-0 d-flex align-items-center" role="alert">
+                        <i class="bi bi-shield-check fs-4 me-3"></i>
+                        <div>
+                            <strong>Session Active</strong><br>
+                            <small>Your JWT token is valid and your session is protected.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
