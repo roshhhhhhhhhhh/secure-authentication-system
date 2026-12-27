@@ -16,6 +16,7 @@
                 </div>
 
                 <form method="POST" action="{{ url_for('login') }}" novalidate>
+                    {{ csrf_token() }}
                     <div class="mb-3">
                         <label for="email" class="form-label fw-semibold">Email Address</label>
                         <div class="input-group">
