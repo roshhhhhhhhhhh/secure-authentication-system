@@ -1,4 +1,5 @@
 
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from functools import wraps
@@ -16,6 +17,7 @@ from flask import (
     url_for,
 )
 from sqlalchemy.exc import IntegrityError
+from flask_wtf.csrf import CSRFProtect
 
 from config import Config
 from models import User, db
@@ -25,6 +27,7 @@ load_dotenv()
 app = Flask(__name__)
 app.config.from_object(Config)
 db.init_app(app)
+CSRFProtect(app)
 
 
 # ---------------------------------------------------------------------------
@@ -263,7 +266,7 @@ def dashboard(user):
     return render_template("dashboard.html", user=user)
 
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
     """Remove JWT token from client session to log the user out."""
     session.pop("token", None)
@@ -296,4 +299,8 @@ def internal_error(error):
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    app.run(
+        debug=os.environ.get("FLASK_DEBUG", "").lower() in {"1", "true", "yes"},
+        host=os.environ.get("FLASK_HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "5000")),
+    )

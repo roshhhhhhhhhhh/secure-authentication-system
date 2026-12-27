@@ -1,255 +1,119 @@
 # Secure Authentication System
 
-A full-stack web application built with **Flask** that implements secure user authentication using **JWT tokens**, **bcrypt password hashing**, and **SQLAlchemy**. The project uses **SQLite** by default (no external database setup required) and features a modern, responsive UI built with **Bootstrap 5**.
-
----
+A Flask web application demonstrating account registration, password hashing, JWT-based login sessions, and a protected dashboard. The interface uses server-rendered Jinja templates, Bootstrap, and custom CSS.
 
 ## Features
 
-- **User Registration** — Register with full name, email, and password. All inputs are validated, duplicate emails are blocked, and passwords are hashed with bcrypt before storage.
-- **User Login** — Authenticate with email and password. A signed JWT token is issued on success and stored in the client session.
-- **Protected Dashboard** — Only users with a valid JWT can access the dashboard, which displays their account details.
-- **Logout** — Clears the JWT token from the client session, ending the authenticated session.
-- **Security** — Passwords are never stored in plain text. Input validation, generic error messages (to prevent user enumeration), and secure session cookies are enforced throughout.
+- User registration with server-side name, email, and password validation.
+- Password hashing and verification with bcrypt.
+- JWT creation and validation using HS256.
+- JWT stored inside Flask's signed, HTTP-only session cookie.
+- Protected dashboard requiring a valid session JWT.
+- Generic login failure messages and duplicate-email handling.
+- CSRF protection for form submissions, including logout.
+- SQLite by default, with PostgreSQL supported through SQLAlchemy.
 
----
+## Technology
 
+| Layer | Technology |
+| --- | --- |
+| Backend | Python, Flask |
+| Authentication | PyJWT, bcrypt |
+| Database | SQLite by default; PostgreSQL supported |
+| ORM | Flask-SQLAlchemy |
+| Form security | Flask-WTF CSRF protection |
+| Frontend | Jinja, HTML, CSS, Bootstrap 5 |
 
+## Project structure
 
-## Tech Stack
-
-
-| Layer    | Technology                              |
-| -------- | --------------------------------------- |
-| Backend  | Python, Flask                           |
-| Auth     | PyJWT, bcrypt                           |
-| Database | SQLite (default), PostgreSQL (optional) |
-| ORM      | Flask-SQLAlchemy                        |
-| Frontend | HTML, CSS, Bootstrap 5                  |
-
-
----
-
-
-
-## Project Structure
-
-```
-secure-authentication-system/
-│
-├── app.py                  # Flask application & routes
-├── config.py               # Configuration settings
-├── models.py               # SQLAlchemy User model
-├── requirements.txt        # Python dependencies
-├── README.md               # Project documentation
+```text
+.
+├── app.py
+├── config.py
+├── models.py
+├── requirements.txt
+├── .env.example
 ├── .gitignore
-├── .env.example            # Environment variable template
-│
 ├── templates/
-│   ├── base.html           # Base layout with flash messages
-│   ├── login.html          # Login page
-│   ├── register.html       # Registration page
-│   └── dashboard.html      # Protected dashboard
-│
+│   ├── base.html
+│   ├── dashboard.html
+│   ├── login.html
+│   └── register.html
 └── static/
-    ├── css/
-    │   └── style.css       # Custom styles
-    └── images/
+    └── css/
+        └── style.css
 ```
 
----
+## Local setup
 
+Requirements: Python 3.10+ and pip.
 
+**Windows PowerShell**
 
-## Quick Start (No Configuration Required)
-
-The app runs out of the box with SQLite — no database installation or `.env` file needed.
-
-### Prerequisites
-
-- Python 3.10 or higher
-- pip (Python package manager)
-
-
-
-### Run the application
-
-```bash
-# Clone and enter the project
-git clone <repository-url>
-cd secure-authentication-system
-
-# Create and activate a virtual environment (recommended)
-python -m venv venv
-venv\Scripts\activate        # Windows
-source venv/bin/activate     # macOS / Linux
-
-# Install dependencies
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# Start the server
+Copy-Item .env.example .env
 python app.py
 ```
 
-Open your browser and navigate to: **[http://localhost:5000](http://localhost:5000)**
-
-On first run, an `auth.db` SQLite file is created automatically in the project root.
-
----
-
-
-
-## Database
-
-This project uses **PostgreSQL** as the primary database for storing user account information securely.
-
-PostgreSQL Setup
-
-1. Install PostgreSQL
-
-Download and install PostgreSQL from:
-
-[https://www.postgresql.org/download/](https://www.postgresql.org/download/)
-
-2. Create the Database
-
-Open pgAdmin or PostgreSQL Query Tool and execute:
-
-sql:
-
-CREATE DATABASE auth_db;
-
-
-
-3. Configure Environment Variables
-
-Copy the `.env.example` file and rename it to `.env`.
-
-Update the database connection string:
-
-env:
-
-DATABASE_URL=postgresql://postgres:[your_password@localhost:5432](mailto:your_password@localhost:5432)/auth_db
-
-SECRET_KEY=your_secret_key
-
-JWT_SECRET=your_jwt_secret
-
-JWT_EXPIRATION_HOURS=24
-
-
-
-Replace **your_password** with your PostgreSQL password.
-
-4. Install Dependencies
-
-Install all required Python packages:
+**macOS / Linux**
 
 ```bash
-
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-
+cp .env.example .env
+python app.py
 ```
 
-If the PostgreSQL driver is not installed, run:
+Open http://127.0.0.1:5000. SQLite is used by default and the `auth.db` database file is created automatically when the application starts.
 
-```bash
+## Configuration
 
-pip install psycopg2-binary
+The application loads `.env` values through python-dotenv. See `.env.example` for the available settings.
 
+| Variable | Purpose |
+| --- | --- |
+| `APP_ENV` | Set to `production` to enable production configuration checks |
+| `SECRET_KEY` | Flask session signing key |
+| `JWT_SECRET` | JWT signing key |
+| `JWT_EXPIRATION_HOURS` | JWT lifetime; defaults to 24 |
+| `DATABASE_URL` | SQLAlchemy connection URL; defaults to local SQLite |
+| `FLASK_DEBUG` | Enable Flask debug mode only for local development |
+| `FLASK_HOST` | Bind address; defaults to `127.0.0.1` |
+| `PORT` | Port; defaults to `5000` |
+
+For production, set `APP_ENV=production` and provide strong, independently generated `SECRET_KEY` and `JWT_SECRET` values. The application refuses to start in production mode if either is missing. Use HTTPS and configure the deployment platform and reverse proxy appropriately.
+
+### PostgreSQL (optional)
+
+Install the PostgreSQL driver (already listed in `requirements.txt`) and set a SQLAlchemy URL, for example:
+
+```env
+DATABASE_URL=postgresql://username:password@localhost:5432/auth_db
 ```
 
-5. Run the Application
+Create the database before starting the application. Do not commit real credentials to `.env.example` or source control.
 
-Start the Flask server:
+## Authentication flow
 
-```bash
+1. Register with a name, email, password, and confirmation.
+2. The server validates the input and stores a bcrypt password hash.
+3. Log in with the registered email and password.
+4. On successful login, the server creates a signed JWT and stores it in the Flask session.
+5. The dashboard validates the JWT before displaying account details.
+6. Logout is a CSRF-protected POST request that clears the session token.
 
-python [app.py](http://app.py)
+## Security scope
 
-```
+This is an educational authentication project, not a complete production identity service. It includes bcrypt password hashing, signed JWTs, HTTP-only and SameSite session cookies, and CSRF protection for form posts. Before public production use, add and test controls such as login rate limiting, password reset and email verification, account lockout policy, security monitoring, deployment-specific HTTPS configuration, and automated security tests. Keep dependencies updated and never enable Flask debug mode in production.
 
-On the first run, SQLAlchemy automatically creates the required database tables.
+## Build and test
 
-The project uses SQLAlchemy ORM, allowing easy migration and database management while maintaining compatibility with PostgreSQL.
-
----
-
-
-
-## Database Schema
-
-
-| Column          | Type         | Description                |
-| --------------- | ------------ | -------------------------- |
-| id              | INTEGER (PK) | Auto-increment primary key |
-| full_name       | VARCHAR(100) | User's full name           |
-| email           | VARCHAR(120) | Unique email address       |
-| hashed_password | VARCHAR(128) | bcrypt password hash       |
-| created_at      | TIMESTAMP    | Account creation timestamp |
-
-
----
-
-
-
-## Environment Variables
-
-All variables are optional for local development. Sensible defaults are provided.
-
-
-| Variable               | Description                       | Default                               |
-| ---------------------- | --------------------------------- | ------------------------------------- |
-| `SECRET_KEY`           | Flask session signing key         | `dev-secret-key-change-in-production` |
-| `JWT_SECRET`           | Secret key for signing JWT tokens | `jwt-secret-key-change-in-production` |
-| `JWT_EXPIRATION_HOURS` | JWT token lifetime in hours       | `24`                                  |
-| `DATABASE_URL`         | Database connection string        | SQLite (`auth.db` in project root)    |
-
-
----
-
-
-
-## Usage
-
-1. **Register** — Go to `/register`, fill in your full name, email, and password, then submit.
-2. **Login** — Go to `/login`, enter your email and password. On success, a JWT is stored in your session.
-3. **Dashboard** — After login, you are redirected to `/dashboard` where your account details are displayed.
-4. **Logout** — Click the **Logout** button to clear your JWT token and end the session.
-
----
-
-
-
-## Security Highlights
-
-- Passwords are hashed with **bcrypt** (never stored in plain text).
-- Authentication uses **JWT** tokens signed with HS256.
-- JWT tokens are stored in Flask's **signed session cookie** (client session).
-- Login errors use a **generic message** ("Invalid email or password") to prevent user enumeration.
-- All form inputs are **validated** on the server side.
-- Session cookies are set with `HttpOnly` and `SameSite=Lax` flags.
-
----
-
-
-
-## Screenshots
-
-> Add screenshots of your running application here after deployment.
-
-
-| Page      | Description                         |
-| --------- | ----------------------------------- |
-| Login     | Modern login form with gradient UI  |
-| Register  | Registration form with validation   |
-| Dashboard | Protected page showing user details |
-
-
----
-
-
+No automated test suite is currently included in this repository. At minimum, verify registration, duplicate registration, valid and invalid login, protected dashboard access, logout, expired/invalid JWT handling, CSRF rejection, and both SQLite and PostgreSQL configurations before deployment.
 
 ## License
 
-This project was built as an internship assignment. Feel free to use and modify it for learning purposes.
+This project was built as an internship assignment and is intended for learning and demonstration.
