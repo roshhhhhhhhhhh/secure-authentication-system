@@ -266,7 +266,7 @@ def dashboard(user):
     return render_template("dashboard.html", user=user)
 
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
     """Remove JWT token from client session to log the user out."""
     session.pop("token", None)
